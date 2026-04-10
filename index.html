@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabyComfortHub | Premium Boutique</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+    <style>
+        :root {
+            --pearl: #FCFAF3;
+            --peach: #EDBAB0;
+            --luxury-rose: #D48181;
+            --text-dark: #4A4A4A;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: url('https://cdn-icons-png.flaticon.com/32/822/822143.png'), auto; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--pearl);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            display: none;
+        }
+
+        /* --- Full Screen Image Zoom --- */
+        #lightbox {
+            display: none; position: fixed; z-index: 20000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); justify-content: center; align-items: center;
+        }
+        #lightbox img { max-width: 85%; max-height: 80%; border-radius: 20px; border: 4px solid white; }
+        .close-zoom { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; }
+
+        /* --- 3D Small & Floating Intro --- */
+        #intro {
+            position: fixed; z-index: 10000; top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent; display: flex; justify-content: center; align-items: center;
+            perspective: 1000px; /* Essential for 3D */
+        }
+        #intro h1 {
+            font-family: 'Playfair Display', serif; 
+            font-size: 1.8rem; /* Chota Size */
+            color: var(--luxury-rose); 
+            opacity: 0; 
+            text-align: center;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transform: translateZ(0) rotateX(20deg); /* 3D tilt */
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+        }
+
+        header {
+            padding: 15px 8%; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(252, 250, 243, 0.8); backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--luxury-rose); }
+
+        .hero {
+            padding: 40px 10% 10px 10%;
+            text-align: center;
+        }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.4rem; margin-bottom: 8px; }
+        .hero p { max-width: 550px; margin: 0 auto; font-size: 1rem; color: #666; font-style: italic; }
+
+        /* --- Swiper (Matched BG & Zoom) --- */
+        .slider-section { padding-top: 10px; padding-bottom: 60px; }
+        .swiper { width: 100%; padding: 30px 0; }
+        .swiper-slide {
+            width: 280px; height: 480px;
+            background: var(--pearl); border-radius: 45px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04); overflow: hidden;
+            display: flex; flex-direction: column;
+            border: 8px solid white; cursor: zoom-in;
+        }
+        .img-wrapper { width: 100%; height: 55%; display: flex; justify-content: center; align-items: center; padding: 15px; }
+        .swiper-slide img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .product-details { padding: 15px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .old-price { text-decoration: line-through; color: #bbb; font-size: 1rem; }
+        .new-price { color: var(--luxury-rose); font-weight: bold; font-size: 1.9rem; margin-bottom: 8px; }
+        
+        .btn-order {
+            padding: 12px; background: #25D366; color: white; text-decoration: none;
+            border-radius: 50px; font-weight: bold; font-size: 0.9rem; transition: 0.3s;
+        }
+        .btn-order:hover { transform: scale(1.05); }
+
+        /* --- Sections Reveal --- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- Storytelling & Reviews --- */
+        .story-section { padding: 50px 10%; text-align: center; }
+        .story-section h2 { font-family: 'Playfair Display'; color: var(--luxury-rose); margin-bottom: 15px; }
+
+        .reviews-section { padding: 50px 10%; background: white; border-radius: 50px; margin: 0 20px; }
+        .review-card { background: var(--pearl); padding: 20px; border-radius: 25px; margin-bottom: 15px; border-left: 6px solid var(--luxury-rose); }
+        
+        .review-form { max-width: 500px; margin: 30px auto; display: flex; flex-direction: column; gap: 10px; }
+        .review-form input, .review-form textarea { padding: 12px; border-radius: 20px; border: 1px solid #eee; font-family: inherit; outline: none; }
+        .btn-post { background: var(--luxury-rose); color: white; border: none; padding: 12px; border-radius: 50px; font-weight: bold; cursor: pointer; }
+
+        .info-box { padding: 50px 10%; text-align: center; }
+        footer { background: #222; color: #777; padding: 30px; text-align: center; font-size: 0.8rem; border-radius: 40px 40px 0 0; }
+    </style>
+</head>
+<body>
+
+    <div id="lightbox" onclick="closeZoom()">
+        <span class="close-zoom">&times;</span>
+        <img id="zoom-img" src="">
+    </div>
+
+    <div id="intro">
+        <h1 id="intro-text">Welcome to<br>BabyComfortHub</h1>
+    </div>
+
+    <div id="content" style="display:none;">
+        <header>
+            <div class="logo">BabyComfortHub</div>
+            <div style="font-size: 0.8rem; color: var(--luxury-rose); font-weight: 600;">Premium Boutique</div>
+        </header>
+
+        <section class="hero reveal">
+            <h1>Har Maa Ki<br>Pehli Pasand</h1>
+            <p>"Kyunke hum jante hain ke aapke bache ka sukoon hi aapka asli sukoon hai."</p>
+        </section>
+
+        <section class="slider-section reveal">
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide" onclick="openZoom('https://i.postimg.cc/4xyMGMjZ/1775848357652.png')">
+                        <div class="img-wrapper">
+                            <img src="https://i.postimg.cc/4xyMGMjZ/1775848357652.png">
+                        </div>
+                        <div class="product-details">
+                            <span class="old-price">Rs. 5,500</span>
+                            <span class="new-price">Rs. 3,500</span>
+                            <a href="https://wa.me/923321918453" class="btn-order">Order Now</a>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" onclick="openZoom('https://i.postimg.cc/FR6zPwM2/1775848611057.png')">
+                        <div class="img-wrapper">
+                            <img src="https://i.postimg.cc/FR6zPwM2/1775848611057.png">
+                        </div>
+                        <div class="product-details">
+                            <span class="old-price">Rs. 5,500</span>
+                            <span class="new-price">Rs. 3,500</span>
+                            <a href="https://wa.me/923321918453" class="btn-order">Order Now</a>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" onclick="openZoom('https://i.postimg.cc/5yGzCX9C/1775848496307.png')">
+                        <div class="img-wrapper">
+                            <img src="https://i.postimg.cc/5yGzCX9C/1775848496307.png">
+                        </div>
+                        <div class="product-details">
+                            <span class="old-price">Rs. 5,500</span>
+                            <span class="new-price">Rs. 3,500</span>
+                            <a href="https://wa.me/923321918453" class="btn-order">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </section>
+
+        <section class="story-section reveal">
+            <h2>Humari Kahani</h2>
+            <p>At BabyComfortHub, we believe that a mother’s peace of mind is just as important as a baby’s comfort. We don’t just craft swings; we design a sanctuary that mirrors the warmth and security of a mother’s embrace. Every curve and every fabric is chosen with one promise in mind: to give your little one the serenity they deserve. Our journey started with a simple mission—to ensure every child sleeps in safety, allowing every mother to rest with a smile. Because when your baby is at peace, your whole world is at rest.</p>
+        </section>
+
+        <section class="reviews-section reveal">
+            <h2 style="font-family: 'Playfair Display'; margin-bottom: 25px; text-align: center;">Mummy's Reviews</h2>
+            <div id="review-list">
+                <div class="review-card">
+                    <p>"Bht hi pyaara jhoola hai. Aesthetic look and super comfortable!"</p>
+                    <small style="color: var(--luxury-rose); font-weight: bold;">— Sarah K. (Verified)</small>
+                </div>
+            </div>
+            <div class="review-form">
+                <input type="text" id="revName" placeholder="Mummy's Name">
+                <textarea id="revText" rows="2" placeholder="Your experience..."></textarea>
+                <button class="btn-post" onclick="postReview()">Share Love</button>
+            </div>
+        </section>
+
+        <section class="info-box reveal">
+            <h3 style="color: var(--luxury-rose);">Easypaisa: 03321918453</h3>
+            <p>Muhammad Jahanzaib</p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: #D48181;">⚠ Note: Payment ke baad WhatsApp par screenshot lazmi bhejein.</p>
+        </section>
+
+        <footer>
+            <p>© 2026 BabyComfortHub | Premium Baby Boutique</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        window.addEventListener('load', () => {
+            document.body.style.display = 'block';
+            const tl = gsap.timeline();
+            
+            // 3D Intro Animation
+            tl.to("#intro-text", { 
+                opacity: 1, 
+                z: 50, 
+                rotateX: 0, 
+                duration: 1.5, 
+                ease: "back.out(1.7)" 
+            })
+            .to("#intro", { opacity: 0, duration: 0.8, delay: 1, onComplete: () => {
+                document.getElementById('intro').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                initScroll();
+            }});
+        });
+
+        function initScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) entry.target.classList.add('active');
+                });
+            }, { threshold: 0.1 });
+            reveals.forEach(r => observer.observe(r));
+        }
+
+        var swiper = new Swiper(".mySwiper", {
+            effect: "coverflow",
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: "auto",
+            loop: true,
+            coverflowEffect: { rotate: 15, stretch: 0, depth: 200, modifier: 1, slideShadows: false },
+            autoplay: { delay: 3500 },
+            pagination: { el: ".swiper-pagination", clickable: true }
+        });
+
+        function openZoom(src) {
+            document.getElementById('zoom-img').src = src;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+        function closeZoom() { document.getElementById('lightbox').style.display = 'none'; }
+
+        function postReview() {
+            const name = document.getElementById('revName').value;
+            const text = document.getElementById('revText').value;
+            if(!name || !text) return;
+            const card = document.createElement('div');
+            card.className = 'review-card';
+            card.innerHTML = `<p>"${text}"</p><small style="color: var(--luxury-rose); font-weight: bold;">— ${name}</small>`;
+            document.getElementById('review-list').prepend(card);
+            document.getElementById('revName').value = '';
+            document.getElementById('revText').value = '';
+        }
+    </script>
+</body>
+</html>
